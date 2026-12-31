@@ -1,6 +1,8 @@
 # Stack GitOps de Portainer (repo xukrutdonut/homelab-gitops): project neuralsplice en Khazad-dum.
 # 5 servicios: rx480-auth-proxy, neuralsplice (:18093), neuralsplice-auto (:18096), neuralsplice-front, neuralsplice-splice (:18095).
-# Rutas absolutas a /home/arkantu/produccion/ia/ia-services-stack (state, templates, contexto de build).
+# Imagen unica neuralsplice:local (construida en Khazad-dum: docker build -f .../neuralsplice/Dockerfile -t neuralsplice:local ~/workspace/neuralsplice).
+# Sin build: en el compose; las actualizaciones las hace el pipeline (homelab-produccion .github/workflows/update-ia-gpu.yml).
+# Rutas absolutas a /home/arkantu/produccion/ia/ia-services-stack (state, templates).
 services:
   rx480-auth-proxy:
     container_name: rx480-auth-proxy
@@ -20,9 +22,6 @@ services:
     volumes:
     - /home/arkantu/produccion/ia/ia-services-stack/neuralsplice/nginx-rx480.conf.template:/etc/nginx/templates/default.conf.template:ro
   neuralsplice:
-    build:
-      context: /home/arkantu/workspace/neuralsplice
-      dockerfile: /home/arkantu/produccion/ia/ia-services-stack/neuralsplice/Dockerfile
     command:
     - up
     - --endpoints
@@ -58,6 +57,7 @@ services:
     - /home/arkantu/produccion/ia/ia-services-stack/neuralsplice/state:/var/lib/neuralsplice
     - /home/arkantu/produccion/ia/ia-services-stack/neuralsplice/extra-engines.json:/etc/neuralsplice/extra-engines.json:ro
     - /home/arkantu/produccion/ia/ia-services-stack/neuralsplice/ovms-modes.json:/etc/neuralsplice/ovms-modes.json:ro
+    pull_policy: never
   neuralsplice-auto:
     command:
     - --listen
