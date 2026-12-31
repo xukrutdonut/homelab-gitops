@@ -1,0 +1,92 @@
+# Stack GitOps de Portainer (repo xukrutdonut/homelab-gitops): motor V100 en Khazad-dum.
+# ninfer-volta (:8090, llama qwen4-35b-a3b Unbound-V100, spec dflash2) + nv-hold (retenedor de nvidia UVM/nvdriver).
+# Imagenes locales (sin build): ninfer-volta:local (runtime CUDA) y nvdriver-test:local.
+# Los binarios son el bind /home/arkantu/modelos-local/ninfer-volta/current -> builds/<sha>, que repunta el pipeline
+# (homelab-produccion .github/workflows/update-ia-gpu.yml). El pipeline hace `docker rm -f ninfer-volta` antes del
+# redeploy porque docker resuelve el symlink `current` al crear el contenedor.
+# Arranque en boot: unit systemd user ninfer-stock (docker start nv-hold && docker start ninfer-volta && docker restart neuralsplice).
+services:
+  nv-hold:
+    container_name: nv-hold
+    image: nvdriver-test:local
+    pull_policy: never
+    entrypoint: ["/h/nvhold"]
+    volumes:
+    - /home/arkantu/.hermes/cache/scratch/nvhold:/h:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+          - driver: nvidia
+            count: all
+            capabilities: [gpu]
+
+  ninfer-volta:
+    container_name: ninfer-volta
+    image: ninfer-volta:local
+    pull_policy: never
+    entrypoint: ["/opt/nvidia/nvidia_entrypoint.sh"]
+    working_dir: /opt/ninfer
+    command:
+    - /opt/ninfer/apps/ninfer-serve
+    - /models/qwen4_35b_a3b_unbound.ninfer
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8090'
+    - --model-id
+    - qwen4-35b-a3b
+    - --max-context
+    - '800000'
+    - --context-capacity
+    - auto
+    - --kv-dtype
+    - fp8
+    - --linear-state-dtype
+    - fp32
+    - --ple-placement
+    - auto
+    - --host-cache-capacity
+    - 0B
+    - --memory-headroom
+    - 512MiB
+    - --prefill-chunk
+    - '8192'
+    - --max-concurrency
+    - '4'
+    - --spec
+    - dflash2
+    - --draft-tokens
+    - '7'
+    - --proposal-head
+    - optimized
+    - --cuda-graph
+    - --prefix-reuse
+    - --checkpoint-interval
+    - '4096'
+    - --no-thinking
+    - --vision
+    - --vision-memory-budget
+    - 1GiB
+    - --gpu-timing
+    environment:
+    - TZ=Europe/Madrid
+    - NVIDIA_VISIBLE_DEVICES=all
+    - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    network_mode: host
+    security_opt:
+    - seccomp=unconfined
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+    - /mnt/data/modelos/ninfer/qwen4-unbound-volta-v2:/models:ro
+    - /home/arkantu/modelos-local/ninfer-volta/current:/opt/ninfer:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+          - driver: nvidia
+            count: all
+            capabilities: [gpu]
