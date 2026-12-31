@@ -12,7 +12,7 @@ services:
     pull_policy: never
     entrypoint: ["/h/nvhold"]
     volumes:
-    - /home/arkantu/.hermes/cache/scratch/nvhold:/h:ro
+    - /home/arkantu/produccion/ia/ia-services-stack/ninfer-volta/holder:/h:ro
     deploy:
       resources:
         reservations:
