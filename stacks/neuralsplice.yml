@@ -10,12 +10,12 @@ services:
     - RX480_API_KEY=${RX480_API_KEY:?define RX480_API_KEY en .env}
     healthcheck:
       interval: 5s
-      retries: 12
-      start_period: 3s
+      retries: 24
+      start_period: 20s
       test:
       - CMD-SHELL
       - wget -qO- http://127.0.0.1:18082/v1/models >/dev/null 2>&1 || exit 1
-      timeout: 3s
+      timeout: 5s
     image: nginx:alpine
     network_mode: host
     restart: unless-stopped
