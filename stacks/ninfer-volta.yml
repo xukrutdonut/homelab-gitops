@@ -29,46 +29,39 @@ services:
     working_dir: /opt/ninfer
     command:
     - /opt/ninfer/apps/ninfer-serve
+    - --artifact
     - /models/qwen4_35b_a3b_unbound.ninfer
     - --host
     - 0.0.0.0
     - --port
     - '8090'
-    - --model-id
+    - --model
     - qwen4-35b-a3b
     - --max-context
     - '800000'
-    - --context-capacity
-    - auto
-    - --kv-dtype
+    - --kv-quant
     - fp8
     - --linear-state-dtype
     - fp32
-    - --ple-placement
-    - auto
-    - --host-cache-capacity
-    - 0B
-    - --memory-headroom
-    - 512MiB
     - --prefill-chunk
     - '8192'
-    - --max-concurrency
+    - --max-batch
     - '4'
-    - --spec
-    - dflash2
+    - --speculative
+    - dflash
     - --draft-tokens
     - '7'
     - --proposal-head
-    - optimized
-    - --cuda-graph
-    - --prefix-reuse
-    - --checkpoint-interval
-    - '4096'
-    - --no-thinking
+    - dedicated
+    - --graph
+    - '1'
+    - --prefix-cache
+    - '1'
     - --vision
+    - '1'
     - --vision-memory-budget
     - 1GiB
-    - --gpu-timing
+    - --step-timing
     environment:
     - TZ=Europe/Madrid
     - NVIDIA_VISIBLE_DEVICES=all
